@@ -6,11 +6,13 @@ interface Props {
   day: number;
   type: DayType;
   monthName: MonthName;
+  dayOfWeek?: number; 
   isSelected?: boolean;
   isBlocked?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  dayOfWeek: -1,
   isSelected: false,
   isBlocked: false
 });
@@ -31,7 +33,13 @@ const dayClasses = computed(() => {
   } else if (props.type === 'holiday') {
     classes.push('holiday');
   } else if (props.type === 'weekend') {
-    classes.push('weekend');
+    if (props.dayOfWeek === 0) {
+      classes.push('sunday');
+    } else if (props.dayOfWeek === 6) {
+      classes.push('saturday');
+    } else {
+      classes.push('weekend');
+    }
   }
 
   return classes;
@@ -40,7 +48,11 @@ const dayClasses = computed(() => {
 const title = computed(() => {
   if (props.type === 'holiday') return 'Día festivo bloqueado';
   if (props.type === 'birthday') return 'Cumpleaños bloqueado';
-  if (props.type === 'weekend') return 'Fin de semana bloqueado';
+  if (props.type === 'weekend') {
+    if (props.dayOfWeek === 0) return 'Domingo bloqueado';
+    if (props.dayOfWeek === 6) return 'Sábado bloqueado';
+    return 'Fin de semana bloqueado';
+  }
   if (props.type === 'other-month') return 'Día de otro mes';
   if (props.isSelected) return 'Clic para quitar';
 
@@ -117,6 +129,22 @@ const handleClick = () => {
   background-color: #2a2a2a;
   border: 1px solid #555;
   color: #888;
+  font-weight: bold;
+  cursor: not-allowed;
+}
+
+.day.saturday {
+  background-color: #151515;
+  border: 1px solid #444;
+  color: #aaa;
+  font-weight: bold;
+  cursor: not-allowed;
+}
+
+.day.sunday {
+  background-color: #151515;
+  border: 1px solid #444;
+  color: #aaa;
   font-weight: bold;
   cursor: not-allowed;
 }

@@ -24,6 +24,7 @@ const days = computed(() => {
   const result: Array<{
     day: number;
     type: DayType;
+    dayOfWeek: number;
     isSelected: boolean;
     isBlocked: boolean;
     monthName: MonthName;
@@ -41,6 +42,7 @@ const days = computed(() => {
       result.push({
         day,
         type: 'other-month',
+        dayOfWeek: -1,
         isSelected: false,
         isBlocked: true,
         monthName: prevMonthName
@@ -70,6 +72,7 @@ const days = computed(() => {
     result.push({
       day,
       type,
+      dayOfWeek,
       isSelected: isSelected(props.monthName, day),
       isBlocked,
       monthName: props.monthName
@@ -106,6 +109,7 @@ const handleDayClick = (dayData: { day: number; monthName: MonthName }) => {
       :day="dayData.day"
       :type="dayData.type"
       :month-name="dayData.monthName"
+      :day-of-week="dayData.dayOfWeek"
       :is-selected="dayData.isSelected"
       :is-blocked="dayData.isBlocked"
       @click="handleDayClick(dayData)"
