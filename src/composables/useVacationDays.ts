@@ -1,5 +1,4 @@
-import { computed } from 'vue';
-import { useLocalStorage } from './useLocalStorage';
+import { computed, watch, ref, type Ref } from 'vue';
 import type { VacationDays, MonthName } from '@/types/calendar';
 import { MAX_VACATION_DAYS } from '@/types/calendar';
 
@@ -16,12 +15,31 @@ const createEmptyVacationDays = (): VacationDays => {
   }, {} as VacationDays);
 };
 
-export function useVacationDays() {
-  const { data: vacationDays, clear } = useLocalStorage<VacationDays>(
-    STORAGE_KEY,
-    createEmptyVacationDays()
-  );
+const loadFromStorage = (): VacationDays => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return createEmptyVacationDays();
+    }
+  }
+  return createEmptyVacationDays();
+};
 
+// Singleton state
+const vacationDays: Ref<VacationDays> = ref(loadFromStorage());
+
+// Watch and save to localStorage
+watch(
+  vacationDays,
+  (newValue) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newValue));
+  },
+  { deep: true }
+);
+
+export function useVacationDays() {
   const totalSelectedDays = computed(() => {
     return Object.values(vacationDays.value).reduce(
       (total, days) => total + days.length,
@@ -78,6 +96,10 @@ export function useVacationDays() {
   });
 
   const reset = () => {
+    vacationDays.value = createEmptyVacationDays();
+  };
+
+  const clear = () => {
     vacationDays.value = createEmptyVacationDays();
   };
 

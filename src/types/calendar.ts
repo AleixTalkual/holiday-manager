@@ -12,7 +12,7 @@ export type MonthName =
   | 'Noviembre'
   | 'Diciembre';
 
-export type DayType = 'normal' | 'vacation' | 'holiday' | 'weekend' | 'birthday';
+export type DayType = 'normal' | 'vacation' | 'holiday' | 'weekend' | 'birthday' | 'other-month';
 
 export interface DayCell {
   day: number;

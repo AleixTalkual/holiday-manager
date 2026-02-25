@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import CalendarDay from './CalendarDay.vue';
 import type { MonthName, DayType } from '@/types/calendar';
-import { WEEKDAYS } from '@/types/calendar';
+import { WEEKDAYS, MONTHS } from '@/types/calendar';
 import { useVacationDays, useHolidays } from '@/composables';
 
 interface Props {
@@ -26,16 +26,26 @@ const days = computed(() => {
     type: DayType;
     isSelected: boolean;
     isBlocked: boolean;
+    monthName: MonthName;
   }> = [];
 
-  // Empty cells
-  for (let i = 0; i < emptyCells; i++) {
-    result.push({
-      day: 0,
-      type: 'normal',
-      isSelected: false,
-      isBlocked: false
-    });
+  // Days from previous month
+  if (emptyCells > 0) {
+    const prevMonthIndex = props.monthIndex === 0 ? 11 : props.monthIndex - 1;
+    const prevMonthYear = props.monthIndex === 0 ? props.year - 1 : props.year;
+    const daysInPrevMonth = new Date(prevMonthYear, prevMonthIndex + 1, 0).getDate();
+    const prevMonthName = MONTHS[prevMonthIndex] as MonthName;
+
+    for (let i = 0; i < emptyCells; i++) {
+      const day = daysInPrevMonth - emptyCells + 1 + i;
+      result.push({
+        day,
+        type: 'other-month',
+        isSelected: false,
+        isBlocked: true,
+        monthName: prevMonthName
+      });
+    }
   }
 
   // Days of the month
@@ -61,16 +71,17 @@ const days = computed(() => {
       day,
       type,
       isSelected: isSelected(props.monthName, day),
-      isBlocked
+      isBlocked,
+      monthName: props.monthName
     });
   }
 
   return result;
 });
 
-const handleDayClick = (day: number) => {
-  if (canAddMoreDays.value || isSelected(props.monthName, day)) {
-    toggleDay(props.monthName, day);
+const handleDayClick = (dayData: { day: number; monthName: MonthName }) => {
+  if (canAddMoreDays.value || isSelected(dayData.monthName, dayData.day)) {
+    toggleDay(dayData.monthName, dayData.day);
   }
 };
 </script>
@@ -94,9 +105,10 @@ const handleDayClick = (day: number) => {
       :key="index"
       :day="dayData.day"
       :type="dayData.type"
+      :month-name="dayData.monthName"
       :is-selected="dayData.isSelected"
       :is-blocked="dayData.isBlocked"
-      @click="handleDayClick"
+      @click="handleDayClick(dayData)"
     />
   </div>
 </template>
@@ -124,11 +136,16 @@ const handleDayClick = (day: number) => {
 }
 
 .weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   font-weight: bold;
   text-align: center;
   background-color: #333;
   border-radius: 6px;
-  padding: 8px;
   color: #bb86fc;
+  font-size: 0.85em;
 }
 </style>

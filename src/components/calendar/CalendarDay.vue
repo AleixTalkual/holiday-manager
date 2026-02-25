@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { DayType } from '@/types/calendar';
+import type { DayType, MonthName } from '@/types/calendar';
 
 interface Props {
   day: number;
   type: DayType;
+  monthName: MonthName;
   isSelected?: boolean;
   isBlocked?: boolean;
 }
@@ -15,20 +16,19 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  click: [day: number];
+  click: [payload: { day: number; monthName: MonthName }];
 }>();
 
 const dayClasses = computed(() => {
   const classes: string[] = ['day'];
 
-  if (props.day === 0) {
-    classes.push('empty');
-    return classes;
-  }
-
-  if (props.isSelected) {
+  if (props.type === 'other-month') {
+    classes.push('other-month');
+  } else if (props.isSelected) {
     classes.push('vacation');
-  } else if (props.type === 'holiday' || props.type === 'birthday') {
+  } else if (props.type === 'birthday') {
+    classes.push('birthday');
+  } else if (props.type === 'holiday') {
     classes.push('holiday');
   } else if (props.type === 'weekend') {
     classes.push('weekend');
@@ -38,50 +38,57 @@ const dayClasses = computed(() => {
 });
 
 const title = computed(() => {
-  if (props.day === 0) return '';
-
   if (props.type === 'holiday') return 'Día festivo bloqueado';
   if (props.type === 'birthday') return 'Cumpleaños bloqueado';
   if (props.type === 'weekend') return 'Fin de semana bloqueado';
+  if (props.type === 'other-month') return 'Día de otro mes';
   if (props.isSelected) return 'Clic para quitar';
 
   return 'Clic para añadir';
 });
 
 const handleClick = () => {
-  if (props.day !== 0 && !props.isBlocked) {
-    emit('click', props.day);
+  if (!props.isBlocked && props.type !== 'other-month') {
+    emit('click', { day: props.day, monthName: props.monthName });
   }
 };
 </script>
 
 <template>
   <div
-    v-if="day !== 0"
     :class="dayClasses"
     :title="title"
     @click="handleClick"
   >
     {{ day }}
   </div>
-  <div v-else class="empty"></div>
 </template>
 
 <style scoped>
 .day {
-  padding: 10px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   border: 1px solid #333;
   border-radius: 6px;
   background-color: #2c2c2c;
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
   color: #e0e0e0;
+  font-size: 0.9em;
 }
 
-.day:hover:not(.empty):not(.holiday):not(.weekend) {
+.day:hover:not(.other-month):not(.holiday):not(.weekend) {
   background-color: #3a3a3a;
   transform: scale(1.1);
+}
+
+.day.other-month {
+  background-color: #1a1a1a;
+  color: #666;
+  cursor: default;
 }
 
 .day.vacation {
@@ -91,20 +98,26 @@ const handleClick = () => {
 }
 
 .day.holiday {
-  background-color: #616161;
+  background-color: #3d1f1f;
+  border: 1px solid #cf6679;
   color: #ff6f61;
+  font-weight: bold;
+  cursor: not-allowed;
+}
+
+.day.birthday {
+  background-color: #3d1f33;
+  border: 1px solid #bb86fc;
+  color: #bb86fc;
   font-weight: bold;
   cursor: not-allowed;
 }
 
 .day.weekend {
-  background-color: #424242;
-  color: #ff6f61;
+  background-color: #2a2a2a;
+  border: 1px solid #555;
+  color: #888;
   font-weight: bold;
   cursor: not-allowed;
-}
-
-.day.empty {
-  visibility: hidden;
 }
 </style>

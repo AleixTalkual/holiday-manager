@@ -1,22 +1,46 @@
 import { ref, computed } from 'vue';
-import { useLocalStorage } from './useLocalStorage';
 import type { Holidays, MonthName } from '@/types/calendar';
 import { DEFAULT_HOLIDAYS } from '@/types/calendar';
 
 const HOLIDAYS_KEY = 'holidays';
 const BIRTHDAY_KEY = 'birthday';
 
+// Singleton state
+const loadHolidaysFromStorage = (): Holidays => {
+  const stored = localStorage.getItem(HOLIDAYS_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return { ...DEFAULT_HOLIDAYS };
+    }
+  }
+  return { ...DEFAULT_HOLIDAYS };
+};
+
+const customHolidays = ref<Holidays>(loadHolidaysFromStorage());
+
+const loadBirthdayFromStorage = (): string | null => {
+  return localStorage.getItem(BIRTHDAY_KEY);
+};
+
+const birthday = ref<string | null>(loadBirthdayFromStorage());
+
+// Save holidays to storage
+const saveHolidays = () => {
+  localStorage.setItem(HOLIDAYS_KEY, JSON.stringify(customHolidays.value));
+};
+
+// Save birthday to storage
+const saveBirthday = () => {
+  if (birthday.value) {
+    localStorage.setItem(BIRTHDAY_KEY, birthday.value);
+  } else {
+    localStorage.removeItem(BIRTHDAY_KEY);
+  }
+};
+
 export function useHolidays() {
-  const { data: customHolidays } = useLocalStorage<Holidays>(
-    HOLIDAYS_KEY,
-    DEFAULT_HOLIDAYS
-  );
-
-  const { data: birthday } = useLocalStorage<string | null>(
-    BIRTHDAY_KEY,
-    null
-  );
-
   const holidays = computed(() => customHolidays.value);
 
   const isHoliday = (month: MonthName, day: number): boolean => {
@@ -49,11 +73,15 @@ export function useHolidays() {
     }
 
     birthday.value = birthdayDate;
+    saveHolidays();
+    saveBirthday();
   };
 
   const removeBirthday = (): void => {
     birthday.value = null;
     customHolidays.value = { ...DEFAULT_HOLIDAYS };
+    saveHolidays();
+    saveBirthday();
   };
 
   const getBlockedDays = (month: MonthName): number[] => {
