@@ -1,13 +1,23 @@
-import { computed, watch, ref, type Ref } from 'vue';
-import type { VacationDays, MonthName } from '@/types/calendar';
+import { computed, type Ref, ref, watch } from 'vue';
+import type { MonthName, VacationDays } from '@/types/calendar';
 import { MAX_VACATION_DAYS } from '@/types/calendar';
 
 const STORAGE_KEY = 'vacationDays';
 
 const createEmptyVacationDays = (): VacationDays => {
   const months: MonthName[] = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    'Enero',
+    'Febrero',
+    'Marzo',
+    'Abril',
+    'Mayo',
+    'Junio',
+    'Julio',
+    'Agosto',
+    'Septiembre',
+    'Octubre',
+    'Noviembre',
+    'Diciembre',
   ];
   return months.reduce((acc, month) => {
     acc[month] = [];
@@ -36,14 +46,14 @@ watch(
   (newValue) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newValue));
   },
-  { deep: true }
+  { deep: true },
 );
 
 export function useVacationDays() {
   const totalSelectedDays = computed(() => {
     return Object.values(vacationDays.value).reduce(
       (total, days) => total + days.length,
-      0
+      0,
     );
   });
 
@@ -76,10 +86,9 @@ export function useVacationDays() {
         return true;
       }
       return false;
-    } else {
-      vacationDays.value[month] = monthDays.filter((d) => d !== day);
-      return true;
     }
+    vacationDays.value[month] = monthDays.filter((d) => d !== day);
+    return true;
   };
 
   const getSelectedDaysByMonth = (month: MonthName): number[] => {
@@ -91,7 +100,7 @@ export function useVacationDays() {
       .filter(([, days]) => days.length > 0)
       .map(([month, days]) => ({
         month: month as MonthName,
-        days: [...days].sort((a, b) => a - b)
+        days: [...days].sort((a, b) => a - b),
       }));
   });
 
@@ -114,6 +123,6 @@ export function useVacationDays() {
     getSelectedDaysByMonth,
     getSelectedDaysList,
     reset,
-    clear
+    clear,
   };
 }

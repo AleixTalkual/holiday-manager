@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { Holidays, MonthName } from '@/types/calendar';
 import { DEFAULT_HOLIDAYS } from '@/types/calendar';
 
@@ -69,7 +69,9 @@ export function useHolidays() {
 
     if (!customHolidays.value[monthName].includes(day)) {
       customHolidays.value[monthName].push(day);
-      customHolidays.value[monthName] = [...customHolidays.value[monthName]].sort((a, b) => a - b);
+      customHolidays.value[monthName] = [
+        ...customHolidays.value[monthName],
+      ].sort((a, b) => a - b);
     }
 
     birthday.value = birthdayDate;
@@ -95,14 +97,24 @@ export function useHolidays() {
     isBirthday,
     addBirthday,
     removeBirthday,
-    getBlockedDays
+    getBlockedDays,
   };
 }
 
 function getMonthName(monthIndex: number): MonthName {
   const months: MonthName[] = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    'Enero',
+    'Febrero',
+    'Marzo',
+    'Abril',
+    'Mayo',
+    'Junio',
+    'Julio',
+    'Agosto',
+    'Septiembre',
+    'Octubre',
+    'Noviembre',
+    'Diciembre',
   ];
   return months[monthIndex] as MonthName;
 }

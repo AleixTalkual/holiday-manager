@@ -9,7 +9,7 @@ export function useLocalStorage<T>(key: string, defaultValue: T) {
     (newValue) => {
       localStorage.setItem(key, JSON.stringify(newValue));
     },
-    { deep: true }
+    { deep: true },
   );
 
   const clear = () => {

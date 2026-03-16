@@ -6,7 +6,7 @@ interface Props {
   day: number;
   type: DayType;
   monthName: MonthName;
-  dayOfWeek?: number; 
+  dayOfWeek?: number;
   isSelected?: boolean;
   isBlocked?: boolean;
 }
@@ -14,7 +14,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   dayOfWeek: -1,
   isSelected: false,
-  isBlocked: false
+  isBlocked: false,
 });
 
 const emit = defineEmits<{

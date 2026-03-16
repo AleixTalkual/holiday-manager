@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useHolidays } from '@/composables';
 
 const { birthday, addBirthday, removeBirthday } = useHolidays();
@@ -43,26 +43,44 @@ const handleChange = (event: Event) => {
 <style scoped>
 .birthday-input-container {
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .birthday-label {
   font-size: 0.9em;
-  margin-right: 10px;
   color: #e0e0e0;
 }
 
 .birthday-input-container input {
-  padding: 8px;
-  border: 1px solid #333;
+  padding: 8px 12px;
+  border: 1px solid #444;
   border-radius: 6px;
   background-color: #2c2c2c;
   color: #e0e0e0;
   font-size: 0.9em;
   cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.birthday-input-container input:hover {
+  border-color: #666;
+  background-color: #333;
 }
 
 .birthday-input-container input:focus {
   outline: none;
   border-color: #bb86fc;
+}
+
+.birthday-input-container input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(1);
+  opacity: 0.6;
+}
+
+.birthday-input-container input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 </style>

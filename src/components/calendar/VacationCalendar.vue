@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
-import CalendarMonth from './CalendarMonth.vue';
 import { useCalendar } from '@/composables';
 import { MAX_VACATION_DAYS } from '@/types/calendar';
+import CalendarMonth from './CalendarMonth.vue';
 
 interface Props {
   year?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  year: 2025
+  year: 2025,
 });
 
-const { allMonths, getEmptyCellsAtStart, getDaysInMonth } = useCalendar(props.year);
+const { allMonths, getEmptyCellsAtStart, getDaysInMonth } = useCalendar(
+  props.year,
+);
 
 const months = computed(() => allMonths.value);
 </script>

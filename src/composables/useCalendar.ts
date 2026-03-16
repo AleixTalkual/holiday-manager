@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import type { MonthName, DayCell, MonthData } from '@/types/calendar';
+import type { DayCell, MonthData, MonthName } from '@/types/calendar';
 import { MONTHS, WEEKDAYS } from '@/types/calendar';
 
 export function useCalendar(year: number) {
@@ -11,14 +11,14 @@ export function useCalendar(year: number) {
       name: monthName,
       monthIndex,
       year,
-      days
+      days,
     };
   };
 
   const generateDaysForMonth = (
     year: number,
     monthIndex: number,
-    monthName: MonthName
+    _monthName: MonthName,
   ): DayCell[] => {
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     const firstDayOfMonth = new Date(year, monthIndex, 1).getDay();
@@ -31,7 +31,7 @@ export function useCalendar(year: number) {
       days.push({
         day: 0,
         type: 'normal',
-        date: new Date(year, monthIndex, 1 - emptyCells + i)
+        date: new Date(year, monthIndex, 1 - emptyCells + i),
       });
     }
 
@@ -45,7 +45,7 @@ export function useCalendar(year: number) {
       days.push({
         day,
         type: isWeekend ? 'weekend' : 'normal',
-        date
+        date,
       });
     }
 
@@ -70,6 +70,6 @@ export function useCalendar(year: number) {
     getEmptyCellsAtStart,
     getDaysInMonth,
     allMonths,
-    WEEKDAYS
+    WEEKDAYS,
   };
 }

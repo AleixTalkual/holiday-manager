@@ -12,7 +12,13 @@ export type MonthName =
   | 'Noviembre'
   | 'Diciembre';
 
-export type DayType = 'normal' | 'vacation' | 'holiday' | 'weekend' | 'birthday' | 'other-month';
+export type DayType =
+  | 'normal'
+  | 'vacation'
+  | 'holiday'
+  | 'weekend'
+  | 'birthday'
+  | 'other-month';
 
 export interface DayCell {
   day: number;
@@ -51,7 +57,7 @@ export const MONTHS: MonthName[] = [
   'Septiembre',
   'Octubre',
   'Noviembre',
-  'Diciembre'
+  'Diciembre',
 ];
 
 export const WEEKDAYS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'] as const;
@@ -67,5 +73,5 @@ export const DEFAULT_HOLIDAYS: Holidays = {
   Agosto: [15],
   Septiembre: [10, 11],
   Octubre: [12],
-  Diciembre: [8, 25, 26]
+  Diciembre: [8, 25, 26],
 };

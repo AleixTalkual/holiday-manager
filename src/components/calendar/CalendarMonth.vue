@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useHolidays, useVacationDays } from '@/composables';
+import type { DayType, MonthName } from '@/types/calendar';
+import { MONTHS, WEEKDAYS } from '@/types/calendar';
 import CalendarDay from './CalendarDay.vue';
-import type { MonthName, DayType } from '@/types/calendar';
-import { WEEKDAYS, MONTHS } from '@/types/calendar';
-import { useVacationDays, useHolidays } from '@/composables';
 
 interface Props {
   monthName: MonthName;
@@ -34,7 +34,11 @@ const days = computed(() => {
   if (emptyCells > 0) {
     const prevMonthIndex = props.monthIndex === 0 ? 11 : props.monthIndex - 1;
     const prevMonthYear = props.monthIndex === 0 ? props.year - 1 : props.year;
-    const daysInPrevMonth = new Date(prevMonthYear, prevMonthIndex + 1, 0).getDate();
+    const daysInPrevMonth = new Date(
+      prevMonthYear,
+      prevMonthIndex + 1,
+      0,
+    ).getDate();
     const prevMonthName = MONTHS[prevMonthIndex] as MonthName;
 
     for (let i = 0; i < emptyCells; i++) {
@@ -45,7 +49,7 @@ const days = computed(() => {
         dayOfWeek: -1,
         isSelected: false,
         isBlocked: true,
-        monthName: prevMonthName
+        monthName: prevMonthName,
       });
     }
   }
@@ -75,7 +79,7 @@ const days = computed(() => {
       dayOfWeek,
       isSelected: isSelected(props.monthName, day),
       isBlocked,
-      monthName: props.monthName
+      monthName: props.monthName,
     });
   }
 

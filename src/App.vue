@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import SummaryHeader from '@/components/SummaryHeader.vue';
 import BirthdayInput from '@/components/BirthdayInput.vue';
 import VacationCalendar from '@/components/calendar/VacationCalendar.vue';
+import SummaryHeader from '@/components/SummaryHeader.vue';
 
 const currentYear = new Date().getFullYear();
 </script>

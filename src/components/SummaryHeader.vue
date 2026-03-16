@@ -3,12 +3,8 @@ import { computed } from 'vue';
 import { useVacationDays } from '@/composables';
 import { MAX_VACATION_DAYS } from '@/types/calendar';
 
-const {
-  totalSelectedDays,
-  remainingDays,
-  getSelectedDaysList,
-  hasExceeded
-} = useVacationDays();
+const { totalSelectedDays, remainingDays, getSelectedDaysList, hasExceeded } =
+  useVacationDays();
 
 const remainingDaysClass = computed(() => {
   return hasExceeded.value ? 'exceeded-days' : 'remaining-days';
