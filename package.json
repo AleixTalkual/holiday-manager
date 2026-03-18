@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
-    "preview:cf": "wrangler pages dev dist",
-    "deploy": "npm run build && wrangler pages deploy dist",
+    "preview:cf": "bunx wrangler pages dev dist",
+    "deploy": "bun run build && bunx wrangler pages deploy dist",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
     "build-only": "vite build",
@@ -37,6 +37,7 @@
     "vite": "^7.3.1",
     "vite-plugin-cloudflare": "^0.4.1",
     "vite-plugin-vue-devtools": "^8.0.6",
+    "wrangler": "^3.90.0",
     "vitest": "^4.0.18",
     "vue-tsc": "^3.2.5"
   },
