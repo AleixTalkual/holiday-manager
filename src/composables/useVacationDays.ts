@@ -1,6 +1,6 @@
 import { computed, type Ref, ref, watch } from 'vue';
 import type { MonthName, VacationDays } from '@/types/calendar';
-import { DEFAULT_VACATION_DAYS, MAX_VACATION_DAYS } from '@/types/calendar';
+import { DEFAULT_VACATION_DAYS, MAX_VACATION_DAYS, MONTHS } from '@/types/calendar';
 
 const STORAGE_KEY = 'vacationDays';
 
@@ -69,6 +69,52 @@ export function useVacationDays() {
     return totalSelectedDays.value > MAX_VACATION_DAYS;
   });
 
+  const getAllSelectedDates = computed(() => {
+    const currentYear = new Date().getFullYear();
+    const dates: Date[] = [];
+
+    for (const [monthName, days] of Object.entries(vacationDays.value)) {
+      const monthIndex = MONTHS.indexOf(monthName as MonthName);
+      for (const day of days) {
+        // Assume vacation is in current year or next year if month has passed
+        let year = currentYear;
+        if (monthIndex < new Date().getMonth()) {
+          year = currentYear + 1;
+        } else if (
+          monthIndex === new Date().getMonth() &&
+          day < new Date().getDate()
+        ) {
+          year = currentYear + 1;
+        }
+        dates.push(new Date(year, monthIndex, day));
+      }
+    }
+
+    return dates;
+  });
+
+  const nextVacationDate = computed(() => {
+    const now = new Date();
+    const futureDates = getAllSelectedDates.value
+      .filter((date) => date > now)
+      .sort((a, b) => a.getTime() - b.getTime());
+
+    return futureDates[0] ?? null;
+  });
+
+  const daysUntilNextVacation = computed(() => {
+    const next = nextVacationDate.value;
+    if (!next) return null;
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    next.setHours(0, 0, 0, 0);
+
+    const diffTime = next.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  });
+
   const isSelected = (month: MonthName, day: number): boolean => {
     return vacationDays.value[month]?.includes(day) ?? false;
   };
@@ -122,6 +168,8 @@ export function useVacationDays() {
     toggleDay,
     getSelectedDaysByMonth,
     getSelectedDaysList,
+    nextVacationDate,
+    daysUntilNextVacation,
     reset,
     clear,
   };

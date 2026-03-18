@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { useHolidays } from '@/composables';
+import { useHolidays, useVacationDays } from '@/composables';
 
 const { birthday, addBirthday, removeBirthday } = useHolidays();
+const { daysUntilNextVacation } = useVacationDays();
 
 const birthdayValue = ref<string>('');
 
@@ -37,6 +38,11 @@ const handleChange = (event: Event) => {
       :value="birthdayValue"
       @change="handleChange"
     />
+    <div v-if="daysUntilNextVacation !== null" class="vacation-countdown">
+      <span v-if="daysUntilNextVacation === 0">¡Hoy es día de vacaciones! 🎉</span>
+      <span v-else-if="daysUntilNextVacation === 1">Mañana es día de vacaciones 🌴</span>
+      <span v-else>Faltan {{ daysUntilNextVacation }} días para las próximas vacaciones 🌴</span>
+    </div>
   </div>
 </template>
 
@@ -44,8 +50,9 @@ const handleChange = (event: Event) => {
 .birthday-input-container {
   margin-bottom: 20px;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .birthday-label {
@@ -82,5 +89,11 @@ const handleChange = (event: Event) => {
 
 .birthday-input-container input::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
+}
+
+.vacation-countdown {
+  margin-top: 8px;
+  font-size: 0.85em;
+  color: #d9ef52;
 }
 </style>
