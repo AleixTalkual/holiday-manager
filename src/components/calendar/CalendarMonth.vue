@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useHolidays, useVacationDays } from '@/composables';
 import type { DayType, MonthName } from '@/types/calendar';
 import { MONTHS, WEEKDAYS } from '@/types/calendar';
@@ -16,6 +16,11 @@ const props = defineProps<Props>();
 const { isSelected, toggleDay, canAddMoreDays } = useVacationDays();
 const { isHoliday, isBirthday } = useHolidays();
 
+const today = ref(new Date());
+const todayYear = today.value.getFullYear();
+const todayMonth = today.value.getMonth();
+const todayDay = today.value.getDate();
+
 const days = computed(() => {
   const daysInMonth = new Date(props.year, props.monthIndex + 1, 0).getDate();
   const firstDayOfMonth = new Date(props.year, props.monthIndex, 1).getDay();
@@ -28,6 +33,7 @@ const days = computed(() => {
     isSelected: boolean;
     isBlocked: boolean;
     monthName: MonthName;
+    isToday: boolean;
   }> = [];
 
   // Days from previous month
@@ -50,6 +56,7 @@ const days = computed(() => {
         isSelected: false,
         isBlocked: true,
         monthName: prevMonthName,
+        isToday: false,
       });
     }
   }
@@ -73,6 +80,11 @@ const days = computed(() => {
       isBlocked = true;
     }
 
+    const isTodayDay =
+      props.year === todayYear &&
+      props.monthIndex === todayMonth &&
+      day === todayDay;
+
     result.push({
       day,
       type,
@@ -80,6 +92,7 @@ const days = computed(() => {
       isSelected: isSelected(props.monthName, day),
       isBlocked,
       monthName: props.monthName,
+      isToday: isTodayDay,
     });
   }
 
@@ -116,6 +129,7 @@ const handleDayClick = (dayData: { day: number; monthName: MonthName }) => {
       :day-of-week="dayData.dayOfWeek"
       :is-selected="dayData.isSelected"
       :is-blocked="dayData.isBlocked"
+      :is-today="dayData.isToday"
       @click="handleDayClick(dayData)"
     />
   </div>

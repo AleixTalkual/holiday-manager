@@ -9,12 +9,14 @@ interface Props {
   dayOfWeek?: number;
   isSelected?: boolean;
   isBlocked?: boolean;
+  isToday?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   dayOfWeek: -1,
   isSelected: false,
   isBlocked: false,
+  isToday: false,
 });
 
 const emit = defineEmits<{
@@ -23,6 +25,10 @@ const emit = defineEmits<{
 
 const dayClasses = computed(() => {
   const classes: string[] = ['day'];
+
+  if (props.isToday) {
+    classes.push('today');
+  }
 
   if (props.type === 'other-month') {
     classes.push('other-month');
@@ -95,6 +101,11 @@ const handleClick = () => {
 .day:hover:not(.other-month):not(.holiday):not(.weekend) {
   background-color: #3a3a3a;
   transform: scale(1.1);
+}
+
+.day.today {
+  border: 2px solid #00bcd4;
+  box-shadow: 0 0 8px rgba(0, 188, 212, 0.5);
 }
 
 .day.other-month {
