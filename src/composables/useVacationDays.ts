@@ -1,6 +1,6 @@
 import { computed, type Ref, ref, watch } from 'vue';
 import type { MonthName, VacationDays } from '@/types/calendar';
-import { MAX_VACATION_DAYS } from '@/types/calendar';
+import { DEFAULT_VACATION_DAYS, MAX_VACATION_DAYS } from '@/types/calendar';
 
 const STORAGE_KEY = 'vacationDays';
 
@@ -31,10 +31,10 @@ const loadFromStorage = (): VacationDays => {
     try {
       return JSON.parse(stored);
     } catch {
-      return createEmptyVacationDays();
+      return { ...DEFAULT_VACATION_DAYS };
     }
   }
-  return createEmptyVacationDays();
+  return { ...DEFAULT_VACATION_DAYS };
 };
 
 // Singleton state

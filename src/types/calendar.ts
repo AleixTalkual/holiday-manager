@@ -75,3 +75,10 @@ export const DEFAULT_HOLIDAYS: Holidays = {
   Octubre: [12],
   Diciembre: [8, 25, 26],
 };
+
+export const DEFAULT_VACATION_DAYS: VacationDays = {
+  Marzo: [6],
+  Abril: [2, 7, 8, 9, 10],
+  Agosto: [3, 4, 5, 6, 7, 10, 11, 12, 13, 14],
+  Diciembre: [7, 9, 10, 11, 14, 15],
+};
